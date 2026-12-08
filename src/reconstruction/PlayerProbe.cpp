@@ -35,7 +35,8 @@ size_t strongest(const std::vector<int>& scores)
 }
 
 PlayerProbe::PlayerProbe()
-    : last_(kWordCount, 0), scoreX_(kWordCount, 0), scoreY_(kWordCount, 0), columnX_(kNone), columnY_(kNone)
+    : last_(kWordCount, 0), scoreX_(kWordCount, 0), scoreY_(kWordCount, 0), banned_(kWordCount, false), columnX_(kNone),
+      columnY_(kNone)
 {
 }
 
@@ -49,7 +50,7 @@ void PlayerProbe::update(const uint8_t* wram, uint16_t joypad)
         const uint16_t now = wordAt(wram, i);
         const int delta = static_cast<int16_t>(now - last_[i]);
         last_[i] = now;
-        if (std::abs(delta) > kMaxStep)
+        if (banned_[i] || std::abs(delta) > kMaxStep)
             continue;
         if (i == columnX_)
             deltaX_ = delta;
@@ -60,4 +61,22 @@ void PlayerProbe::update(const uint8_t* wram, uint16_t joypad)
     }
     columnX_ = strongest(scoreX_);
     columnY_ = strongest(scoreY_);
+}
+
+void PlayerProbe::rejectX()
+{
+    if (columnX_ == kNone)
+        return;
+    banned_[columnX_] = true;
+    scoreX_[columnX_] = 0;
+    columnX_ = kNone;
+}
+
+void PlayerProbe::rejectY()
+{
+    if (columnY_ == kNone)
+        return;
+    banned_[columnY_] = true;
+    scoreY_[columnY_] = 0;
+    columnY_ = kNone;
 }

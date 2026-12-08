@@ -45,7 +45,7 @@ private:
     void resizeTarget(int width, int height);
     void drawWorld(const WorldScene& scene) const;
     void drawEntities(const WorldScene& scene, const Camera3D& camera, int hiddenEntity);
-    void drawOverlays(const WorldScene& scene, const Camera3D& camera, const RenderOptions& options) const;
+    void drawOverlays(const WorldScene& scene, const RenderOptions& options) const;
 
     Shader lit_{};
     Shader cutout_{};

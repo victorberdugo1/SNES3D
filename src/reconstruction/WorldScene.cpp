@@ -248,8 +248,7 @@ void WorldScene::updateFires()
 WorldPoint WorldScene::playerFeet() const
 {
     const Entity* player = tracker_.player();
-    if (anchor_.valid() &&
-        (!player || !anchor_.clean() || std::hypot(anchor_.x() - player->x, anchor_.y() - player->y) <= kAnchorTrust))
+    if (anchor_.valid() && (!player || std::hypot(anchor_.x() - player->x, anchor_.y() - player->y) <= kAnchorTrust))
         return {anchor_.x(), anchor_.y()};
     return player ? WorldPoint{player->x, player->y} : viewCenter_;
 }

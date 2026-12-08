@@ -2,110 +2,110 @@
 
 # SNES3D
 
-**Juegos de Super Nintendo en 3D, reconstruidos en tiempo real mientras juegas.**
+**Super Nintendo games in 3D, rebuilt in real time while you play.**
 
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white)
 ![raylib](https://img.shields.io/badge/raylib-5.5-black)
 ![Snes9x](https://img.shields.io/badge/core-Snes9x-d62828)
-![Plataformas](https://img.shields.io/badge/Linux%20%7C%20macOS%20%7C%20Windows-444)
+![Platforms](https://img.shields.io/badge/Linux%20%7C%20macOS%20%7C%20Windows-444)
 
 </div>
 
-SNES3D ejecuta una ROM con el núcleo de **Snes9x**, observa lo que hace la PPU (tiles, capas, sprites, OAM) y levanta con ello una escena 3D: suelos, paredes, objetos, jugador y enemigos. El juego original sigue corriendo y sirve de fuente de verdad; la vista 3D se actualiza al mismo tiempo.
+SNES3D runs a ROM with the **Snes9x** core, watches what the PPU does (tiles, layers, sprites, OAM) and builds a 3D scene from it: floors, walls, objects, player and enemies. The original game keeps running as the source of truth while the 3D view updates alongside it.
 
 ```
- ROM ──► Snes9x ──► sonda PPU ──► reconstrucción ──► escena 3D
-                        │         (tiles, sprites,     (mallas por chunks,
-                        │          mapa del mundo)      cámara, partículas)
-                        └──► vista original + inspector de depuración
+ ROM --> Snes9x --> PPU probe --> reconstruction --> 3D scene
+                        |         (tiles, sprites,     (chunked meshes,
+                        |          world map)           camera, particles)
+                        +--> original view + debug inspector
 ```
 
-## Características
+## Features
 
-- **Tres vistas**: original, 3D o pantalla dividida.
-- **Cámara en primera persona** desde los ojos del jugador, con movimiento relativo a la vista.
-- **Cámara libre** de inspección (experimental) para volar por la escena.
-- **Perfiles por juego** en archivos `.ini` editables: cómo clasificar tiles y sprites, alturas, FOV, velocidad…
-- **Selección automática de perfil** a partir del título de la cabecera de la ROM.
-- **Inspector**: cabecera de la ROM, tiles, OAM, capas y entidades; clic izquierdo para inspeccionar, clic derecho para asignar el jugador.
-- **Iluminación direccional, niebla y partículas** de fuego y humo.
-- Mando compatible, recarga en caliente de la ROM y paso a paso.
+- **Three views**: original, 3D or split screen.
+- **First-person camera** from the player's eyes, with view-relative movement.
+- **Free camera** for inspection (experimental) to fly around the scene.
+- **Per-game profiles** in editable `.ini` files: how tiles and sprites are classified, heights, FOV, speed...
+- **Automatic profile selection** from the ROM header title.
+- **Inspector**: ROM header, tiles, OAM, layers and entities; left click to inspect, right click to assign the player.
+- **Directional lighting, fog and particles** for fire and smoke.
+- Gamepad support, ROM hot reload and frame stepping.
 
-## Perfiles incluidos
+## Included profiles
 
-| Perfil | Juego |
+| Profile | Game |
 |---|---|
-| `generic` | Genérico top-down (punto de partida) |
+| `generic` | Generic top-down (starting point) |
 | `zelda` | The Legend of Zelda: A Link to the Past |
 | `smash_tv` | Smash T.V. |
 | `the_firemen` | The Firemen |
 
-## Requisitos
+## Requirements
 
-Necesitas `git`, `make` y un compilador de C++17. **No hace falta descargar nada más**: el `Makefile` clona raylib, raygui y Snes9x (con versión fijada) en `third_party/` la primera vez.
+You need `git`, `make` and a C++17 compiler. **Nothing else to download**: the `Makefile` clones raylib, raygui and Snes9x (pinned versions) into `third_party/` the first time.
 
-| Sistema | Qué instalar |
+| System | What to install |
 |---|---|
-| Linux | `g++`, `make`, `git` y cabeceras de X11/OpenGL (`libx11-dev`, `libgl1-mesa-dev`, `libxrandr-dev`, `libxinerama-dev`, `libxcursor-dev`, `libxi-dev`) |
+| Linux | `g++`, `make`, `git` and X11/OpenGL headers (`libx11-dev`, `libgl1-mesa-dev`, `libxrandr-dev`, `libxinerama-dev`, `libxcursor-dev`, `libxi-dev`) |
 | macOS | Xcode Command Line Tools (`xcode-select --install`) |
-| Windows | MSYS2/MinGW-w64, o WSL (compila un `.exe` automáticamente) |
+| Windows | MSYS2/MinGW-w64, or WSL (builds an `.exe` automatically) |
 
-## Compilar
+## Build
 
 ```bash
-git clone https://github.com/TU_USUARIO/snes3d.git
+git clone https://github.com/YOUR_USERNAME/snes3d.git
 cd snes3d
 make
 ```
 
-Variables útiles:
+Useful variables:
 
 ```bash
-make OPT=-O3            # optimización
-make TARGET=windows     # cross-compilar a .exe con MinGW
+make OPT=-O3            # optimization
+make TARGET=windows     # cross-compile to .exe with MinGW
 make clean
 ```
 
-## Ejecutar
+## Run
 
-SNES3D **no incluye ninguna ROM**. Necesitas tu propia copia legal del juego (`.sfc` o `.smc`).
+SNES3D **does not include any ROM**. You need your own legal copy of the game (`.sfc` or `.smc`).
 
 ```bash
-./snes3d ruta/a/tu_juego.sfc
+./snes3d path/to/your_game.sfc
 ```
 
-También puedes arrastrar la ROM a la ventana. En Windows, además, el botón **Open ROM** abre un selector de archivos.
+You can also drag the ROM onto the window. On Windows, the **Open ROM** button opens a file picker.
 
-> Ejecuta el binario desde la raíz del repositorio: los perfiles se buscan en la carpeta `profiles/` junto al ejecutable.
+> Run the binary from the repository root: profiles are looked up in the `profiles/` folder next to the executable.
 
-## Controles
+## Controls
 
-| Acción | Teclado | Mando |
+| Action | Keyboard | Gamepad |
 |---|---|---|
-| D-pad | Flechas (o WASD en la vista 3D) | D-pad |
-| B / A / Y / X | `Z` / `X` / `C` / `V` | Cara abajo / derecha / izquierda / arriba |
+| D-pad | Arrow keys (or WASD in the 3D view) | D-pad |
+| B / A / Y / X | `Z` / `X` / `C` / `V` | Face down / right / left / up |
 | L / R | `Q` / `E` | L1 / R1 |
 | Start / Select | `Enter` / `Backspace` | Start / Select |
-| Mirar | Ratón | |
+| Look | Mouse | |
 
-| Tecla | Función |
+| Key | Function |
 |---|---|
-| `F1` / `F2` / `F3` | Vista original / 3D / dividida |
-| `F4` | Panel de depuración |
-| `F5` | Recargar ROM y perfil |
-| `F6` | Pausa |
-| `Tab` | Cámara libre |
-| `Esc` | Ajustes / soltar el ratón |
+| `F1` / `F2` / `F3` | Original / 3D / split view |
+| `F4` | Debug panel |
+| `F5` | Reload ROM and profile |
+| `F6` | Pause |
+| `Tab` | Free camera |
+| `Esc` | Settings / release mouse |
 
-Con la cámara libre: `WASD` mueve, `Espacio`/`Ctrl` sube y baja, `Shift` acelera y `T` teletransporta al jugador.
+In free camera: `WASD` moves, `Space`/`Ctrl` goes up and down, `Shift` speeds up and `T` teleports to the player.
 
-## Crear un perfil para otro juego
+## Creating a profile for another game
 
-Crea `profiles/mi_juego/profile.ini`. El perfil se elige cuando `title_contains` aparece en el título de la cabecera de la ROM; si ninguno coincide se usa `generic`.
+Create `profiles/my_game/profile.ini`. The profile is picked when `title_contains` appears in the ROM header title; if none match, `generic` is used.
 
 ```ini
-name = Mi juego
-title_contains = MIJUEGO
+name = My game
+title_contains = MYGAME
 reference_layer = 2
 
 tile = 2 * * * floor
@@ -120,41 +120,41 @@ wall_height = 24
 object_height = 8
 ```
 
-| Regla | Formato |
+| Rule | Format |
 |---|---|
-| `tile` | `capa tiles paleta prioridad clase` |
-| `sprite` | `tiles paleta rol [solo]` |
+| `tile` | `layer tiles palette priority class` |
+| `sprite` | `tiles palette role [solo]` |
 
-- `tiles` admite comodín `*`, números, rangos (`236-237`) y hexadecimal (`0x10C-0x10D`).
-- Clases de tile: `empty`, `floor`, `wall`, `object`. Roles de sprite: `player`, `enemy`, `prop`, `ignore`.
-- Las reglas se evalúan en orden: gana la primera que coincide.
-- Parámetros numéricos: `pixels_per_unit`, `wall_height`, `object_height`, `fov`, `eye_height`, `move_speed`, `max_step`, `tile_interval`, `min_opacity`…
+- `tiles` accepts the wildcard `*`, numbers, ranges (`236-237`) and hexadecimal (`0x10C-0x10D`).
+- Tile classes: `empty`, `floor`, `wall`, `object`. Sprite roles: `player`, `enemy`, `prop`, `ignore`.
+- Rules are evaluated in order: the first match wins.
+- Numeric parameters: `pixels_per_unit`, `wall_height`, `object_height`, `fov`, `eye_height`, `move_speed`, `max_step`, `tile_interval`, `min_opacity`...
 
-Pulsa `F5` para recargar el perfil sin reiniciar. El panel de depuración (`F4`) y el inspector te dicen qué tile, paleta y prioridad tiene cada cosa.
+Press `F5` to reload the profile without restarting. The debug panel (`F4`) and the inspector show the tile, palette and priority of everything on screen.
 
-## Estructura
+## Project structure
 
 ```
 src/
-├── app/             bucle principal y atajos
-├── emulator/        envoltorio del núcleo Snes9x
-├── s9x/             sonda de la PPU
-├── inspector/       cabecera ROM, tiles, OAM
-├── reconstruction/  mapa del mundo, entidades, sprites, escena
-├── renderer/        malla por chunks, cámara, shaders, partículas
-├── graphics/        ventana y texturas
-├── input/           teclado y mando -> joypad SNES
-├── profile/         carga y selección de perfiles
-└── ui/              toolbar, ajustes, paneles de depuración
-profiles/            un .ini por juego
+├── app/             main loop and shortcuts
+├── emulator/        Snes9x core wrapper
+├── s9x/             PPU probe
+├── inspector/       ROM header, tiles, OAM
+├── reconstruction/  world map, entities, sprites, scene
+├── renderer/        chunked meshes, camera, shaders, particles
+├── graphics/        window and textures
+├── input/           keyboard and gamepad -> SNES joypad
+├── profile/         profile loading and selection
+└── ui/              toolbar, settings, debug panels
+profiles/            one .ini per game
 ```
 
 ## Legal
 
-- Este repositorio **no contiene ROMs ni material con copyright de terceros**, y el `.gitignore` excluye las extensiones habituales de ROM. Usa solo copias que tengas derecho a usar.
-- No está afiliado a Nintendo.
-- Las dependencias se descargan al compilar y mantienen sus propias licencias; revisa en especial la de [Snes9x](https://github.com/libretro/snes9x), que restringe el uso comercial.
+- This repository **contains no ROMs or third-party copyrighted material**, and the `.gitignore` excludes the common ROM extensions. Only use copies you have the right to use.
+- Not affiliated with Nintendo.
+- Dependencies are downloaded at build time and keep their own licenses; check the [Snes9x](https://github.com/libretro/snes9x) license in particular, which restricts commercial use.
 
-## Créditos
+## Credits
 
 [Snes9x](https://github.com/libretro/snes9x) | [raylib](https://github.com/raysan5/raylib) | [raygui](https://github.com/raysan5/raygui)

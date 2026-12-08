@@ -8,7 +8,7 @@ namespace {
 
 constexpr float kLayerLift = 0.02f;
 constexpr float kUvInset = 0.02f;
-constexpr int kStretchRows = 6;
+constexpr int kStretchRows = 14;
 
 struct MeshData {
     std::vector<float> vertices;
@@ -112,23 +112,23 @@ float wallShift(const LayerWorld& layer, const Cell& cell, int cx, int cy, const
     return 0;
 }
 
-struct Stretch {
-    float offset = 0;
-    float extra = 0;
-};
+bool isFloor(const Cell* cell)
+{
+    return cell && cell->cls == TileClass::Floor;
+}
 
-Stretch floorStretch(const LayerWorld& layer, int cx, int cy, const GameProfile& profile)
+float floorBottomShift(const LayerWorld& layer, int cx, int cy, const GameProfile& profile)
 {
     for (int k = 0; k < kStretchRows; ++k) {
         const Cell* below = layer.find(cx, cy + 1 + k);
         if (isWall(below)) {
             const float total = wallShift(layer, *below, cx, cy + 1 + k, profile);
-            return {total * (kStretchRows - k - 1) / kStretchRows, total / kStretchRows};
+            return total * (kStretchRows - k) / kStretchRows;
         }
-        if (!below || below->cls != TileClass::Floor)
+        if (!isFloor(below))
             break;
     }
-    return {};
+    return 0;
 }
 
 struct Side {
@@ -217,11 +217,13 @@ Mesh buildChunkMesh(const LayerWorld& layer, int layerIndex, const Chunk& chunk,
         const float x = cx * size;
         const float shift = wallShift(layer, cell, cx, cy, profile);
         const Cell* south = layer.find(cx, cy + 1);
-        const Stretch stretch = cell.cls == TileClass::Floor ? floorStretch(layer, cx, cy, profile) : Stretch{};
+        const bool floor = cell.cls == TileClass::Floor;
+        const float bottomShift = floor ? floorBottomShift(layer, cx, cy, profile) : 0;
+        const float topShift = floor && isFloor(layer.find(cx, cy - 1)) ? floorBottomShift(layer, cx, cy - 1, profile) : 0;
         const float gap = cell.cls == TileClass::Wall && south ? wallShift(layer, *south, cx, cy + 1, profile) - shift : 0;
-        const float depth = size + std::max(gap, 0.0f) + stretch.extra;
-        const bool stretchedTexture = stretch.extra > 0;
-        const float z = cy * size + shift + stretch.offset;
+        const float depth = floor ? size + bottomShift - topShift : size + std::max(gap, 0.0f);
+        const bool stretchedTexture = floor && depth > size;
+        const float z = cy * size + shift + topShift;
         const float height = cellHeight(&cell, profile);
         const float top = height > 0 ? height * unit : (kLayerLift * (kLayers - layerIndex)) * unit;
         const bool elevated = profile.elevation && cell.cls == TileClass::Wall;

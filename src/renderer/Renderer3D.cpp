@@ -167,7 +167,7 @@ void Renderer3D::draw(Rectangle area, const WorldScene& scene, const Camera3D& c
     drawEntities(scene, camera, hiddenEntity);
     evictSprites();
     particles_.draw(camera);
-    drawOverlays(scene, camera, options);
+    drawOverlays(scene, options);
     EndMode3D();
     EndTextureMode();
 
@@ -202,7 +202,7 @@ void Renderer3D::drawEntities(const WorldScene& scene, const Camera3D& camera, i
     EndShaderMode();
 }
 
-void Renderer3D::drawOverlays(const WorldScene& scene, const Camera3D& camera, const RenderOptions& options) const
+void Renderer3D::drawOverlays(const WorldScene& scene, const RenderOptions& options) const
 {
     const GameProfile& profile = scene.profile();
     const float scale = 1.0f / profile.pixelsPerUnit;

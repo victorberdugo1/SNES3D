@@ -247,29 +247,18 @@ void EntityTracker::update(const Inspector& inspector, const GameProfile& profil
 
 void EntityTracker::identifyPlayer()
 {
-    const Box point{followX_, followY_, followX_, followY_};
-    const Entity* chosen = nullptr;
-    float chosenGap = 0;
     for (const Entity& e : entities_) {
-        if (e.role != SpriteRole::Player)
-            continue;
-        const float gap = following_ ? boxGap(boxOf(e), point) : 0.0f;
-        const bool better = !chosen || gap < chosenGap ||
-                            (gap == chosenGap && (e.id == playerId_ || (chosen->id != playerId_ && e.motion > chosen->motion)));
-        if (better) {
-            chosen = &e;
-            chosenGap = gap;
+        if (e.role == SpriteRole::Player) {
+            playerId_ = e.id;
+            return;
         }
-    }
-    if (chosen) {
-        playerId_ = chosen->id;
-        return;
     }
     if (find(assignedId_)) {
         playerId_ = assignedId_;
         return;
     }
     if (following_) {
+        const Box point{followX_, followY_, followX_, followY_};
         const Entity* nearest = nullptr;
         float nearestGap = 0;
         for (const Entity& e : entities_) {

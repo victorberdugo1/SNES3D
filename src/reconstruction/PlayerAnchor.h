@@ -5,9 +5,8 @@
 
 class PlayerAnchor {
 public:
-    void update(const PlayerProbe& probe, const Entity* player);
+    void update(PlayerProbe& probe, const Entity* player);
     bool valid() const { return valid_; }
-    bool clean() const { return clean_; }
     float x() const { return x_; }
     float y() const { return y_; }
 
@@ -20,6 +19,12 @@ private:
     float offsetY_ = 0;
     float x_ = 0;
     float y_ = 0;
+    float lastRawX_ = 0;
+    float lastRawY_ = 0;
+    float lastEntityX_ = 0;
+    float lastEntityY_ = 0;
+    int badX_ = 0;
+    int badY_ = 0;
+    bool tracking_ = false;
     bool valid_ = false;
-    bool clean_ = true;
 };
